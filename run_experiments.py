@@ -171,7 +171,7 @@ def make_plots(inputs,fields,records,refu,refv):
             fig.tight_layout(rect=(0,.025,1,1));save(fig,f'lk-{scene}-w{w}.png')
     fig,axs=plt.subplots(1,3,figsize=(15,5.6))
     for ax,(scene,(a,b)) in zip(axs,inputs.items()):quiver(ax,a,fields[f'{scene}-hs-l150'],f'{scene.upper()} · Horn–Schunck λ = 150')
-    fig.suptitle('Required Horn–Schunck baseline · same ×4 arrow magnification',fontsize=15,y=1.01);fig.tight_layout();save(fig,'hs-baseline.png')
+    fig.suptitle('Suggested Horn–Schunck baseline · same ×4 arrow magnification',fontsize=15,y=1.01);fig.tight_layout();save(fig,'hs-baseline.png')
     fig,axs=plt.subplots(2,3,figsize=(14,9.7))
     for col,(scene,(a,b)) in enumerate(inputs.items()):
         quiver(axs[0,col],a,fields[f'{scene}-lk-w15'],f'{scene.upper()} · LK 15×15')

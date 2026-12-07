@@ -2,7 +2,7 @@
 
 Moksh Trehan · December 6, 2026
 
-Single-scale Lucas–Kanade and Horn–Schunck optical flow on the supplied synthetic texture, rotating sphere, and Oxford corridor pairs. The report includes the six requested LK quivers, the required Horn–Schunck coefficient λ = 150, controlled window and λ sweeps, measured image residuals, a conditional comparison with the sphere archive's PCM reference, and independent known-motion tests.
+Single-scale Lucas–Kanade and Horn–Schunck optical flow on the supplied synthetic texture, rotating sphere, and Oxford corridor pairs. The report includes the six requested LK quivers, the suggested Horn–Schunck baseline λ = 150, controlled window and λ sweeps, measured image residuals, a conditional comparison with the sphere archive's PCM reference, and independent known-motion tests.
 
 ## Reproduce
 

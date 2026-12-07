@@ -110,7 +110,7 @@ def register_fonts():
     pdfmetrics.registerFontFamily("Mono", normal="Mono", bold="Mono", italic="Mono", boldItalic="Mono")
 
 
-def style(name, font="Body", size=9.15, leading=13, color=INK, after=7, before=0, **kwargs):
+def style(name, font="Body", size=10.2, leading=14.2, color=INK, after=7, before=0, **kwargs):
     return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading,
                           textColor=color, spaceAfter=after, spaceBefore=before,
                           alignment=TA_LEFT, **kwargs)
@@ -118,7 +118,7 @@ def style(name, font="Body", size=9.15, leading=13, color=INK, after=7, before=0
 
 STYLES = {
     "p": style("body"),
-    "caption": style("caption", size=8, leading=10.8, color=MUTED, after=10),
+    "caption": style("caption", size=8.5, leading=11.6, color=MUTED, after=10),
     "eyebrow": style("eyebrow", "BodyBold", 8.5, 11, BLUE, after=8, keepWithNext=True),
     "byline": style("byline", size=10, leading=14, color=MUTED, after=14),
     "lede": style("lede", size=13.2, leading=18, color=MUTED, after=12),
@@ -126,12 +126,12 @@ STYLES = {
     "h2": style("section", "Display", 25, 29, after=13, keepWithNext=True),
     "h3": style("subheading", "BodyBold", 11, 14.5, after=5, before=7, keepWithNext=True),
     "h4": style("minor heading", "BodyBold", 9.8, 13, after=5, before=5, keepWithNext=True),
-    "pre": style("code", "Mono", 8, 11, after=0),
-    "cell": style("cell", size=7.7, leading=10.5, after=0),
-    "header": style("header", "BodyBold", 7.7, 10.5, colors.white, after=0),
+    "pre": style("code", "Mono", 8.5, 11.7, after=0),
+    "cell": style("cell", size=8.5, leading=11.8, after=0),
+    "header": style("header", "BodyBold", 8.5, 11.8, colors.white, after=0),
     "stat": style("stat", "BodyBold", 15.5, 19, after=4),
     "stat_caption": style("stat caption", size=8, leading=10.5, color=MUTED, after=0),
-    "reference": style("reference", size=8, leading=11.5, color=MUTED, after=5),
+    "reference": style("reference", size=8.8, leading=12.4, color=MUTED, after=5),
     "list": style("list", leftIndent=12, firstLineIndent=-9, after=5),
 }
 
@@ -164,7 +164,7 @@ def paragraph(node, role="p"):
     return Paragraph(rich(node), STYLES[role])
 
 
-def measured_wrap(text, width, font="Mono", size=8):
+def measured_wrap(text, width, font="Mono", size=8.5):
     """Wrap long code/formula lines by actual glyph width, preserving all text."""
     output = []
     for source_line in text.expandtabs(4).splitlines():
@@ -262,8 +262,8 @@ def data_table(node, width=WIDTH):
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
         ("LINEBELOW", (0, int(header)), (-1, -1), .35, LINE),
         ("ROWBACKGROUNDS", (0, int(header)), (-1, -1), [colors.white, PALE]),
     ]
@@ -310,6 +310,20 @@ def section_flow(node, site, width=WIDTH):
         child = children[index]
         if isinstance(child, Node) and child.tag == "figure":
             nxt = children[index+1] if index+1 < len(children) else None
+            if (node.attrs.get("id") == "horn-schunck"
+                    and isinstance(nxt, Node) and nxt.first("table") is not None):
+                # Keep baseline evidence together: the larger print text needs
+                # two pages, but its numeric table must not become a spill page.
+                group = image_flow(child, site, width, 180, keep=False)
+                group.extend(render(nxt, site, width))
+                index += 2
+                if index < len(children):
+                    caption = children[index]
+                    if isinstance(caption, Node) and "caption" in caption.classes:
+                        group.extend(render(caption, site, width))
+                        index += 1
+                items.append(KeepTogether(group))
+                continue
             if isinstance(nxt, Node) and nxt.tag == "figure":
                 pair = []
                 for candidate in (child, nxt):
